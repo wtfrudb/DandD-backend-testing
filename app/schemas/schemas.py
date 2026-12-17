@@ -39,7 +39,14 @@ class MonsterTemplateBase(BaseModel):
     description: Optional[str] = None
 
 class MonsterTemplateCreate(MonsterTemplateBase):
-    pass
+    # Шаблоны бестиария всегда являются NPC.
+    name: str = Field(..., min_length=1, max_length=100)
+    type: Literal["npc"] = "npc"
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        return normalize_character_name(value)
 
 class MonsterTemplateRead(MonsterTemplateBase):
     id: uuid.UUID
@@ -118,9 +125,15 @@ class CharacterUpdate(BaseModel):
 
 
 class MonsterTemplateUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
     max_hp: int | None = Field(default=None, gt=0)
     initiative_modifier: int | None = None
+    description: str | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        return normalize_character_name(value)
 
 class ResolveTiesRequest(BaseModel):
     player_rolls: dict[

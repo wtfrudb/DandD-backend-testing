@@ -64,6 +64,10 @@ async def update_monster_template(
         exclude_unset=True,
         exclude_none=True
     )
+    # Описание допускается очистить явным PATCH {"description": null}.
+    # Для других полей прежнее поведение с исключением null сохраняется.
+    if "description" in monster_data.model_fields_set:
+        update_data["description"] = monster_data.description
     if not update_data:
         raise HTTPException(
             status_code=400,
