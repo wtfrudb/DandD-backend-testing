@@ -114,9 +114,9 @@ class InitiativeService:
                 else:
                     roll = player_rolls[combatant.id]
                 combatant.tie_break_roll = roll
-                combatant.tie_break_total = (
-                    roll + combatant.initiative_modifier
-                )
+                # При Tie-Breaker сравниваем чистый d20 без модификатора.
+                # Первичная инициатива при этом остаётся неизменной.
+                combatant.tie_break_total = roll
             sorted_group = sorted(
                 group,
                 key=lambda c: c.tie_break_total,
