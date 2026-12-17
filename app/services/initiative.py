@@ -43,6 +43,27 @@ class InitiativeService:
             combatant.turn_order = index
         return sorted_combatants
 
+    @classmethod
+    def prepare_late_combatant(cls, combatant: Combatant) -> None:
+        """Сразу считаем инициативу, но не даём ходить до нового раунда.
+
+        turn_order=None служит устойчивой отметкой ожидающего участника.
+        При переходе к следующему раунду CombatService включит его в очередь.
+        """
+        if combatant.is_npc and combatant.initiative_roll is None:
+            combatant.initiative_roll = cls.roll_d20()
+        if combatant.initiative_roll is None:
+            raise ValueError("Для игрока необходимо указать результат броска d20")
+        if not 1 <= combatant.initiative_roll <= 20:
+            raise ValueError("Результат броска d20 должен быть от 1 до 20")
+        combatant.total_initiative = (
+            combatant.initiative_roll + combatant.initiative_modifier
+        )
+        combatant.turn_order = None
+        combatant.tie_break_roll = None
+        combatant.tie_break_total = None
+        combatant.tie_break_resolved = False
+
     @staticmethod
     def find_ties(
         combatants: List[Combatant]

@@ -25,45 +25,91 @@ class CombatService:
 
 
     @staticmethod
+    def activate_waiting_combatants(encounter: Encounter) -> bool:
+        """Включает поздно добавленных участников при переходе к новому раунду.
+
+        До этого момента их turn_order=None. При равной инициативе ранее
+        установленный порядок существующих участников сохраняется; новички
+        занимают позиции после них до возможного Tie-Breaker.
+        """
+        waiting = [
+            c for c in encounter.combatants
+            if c.turn_order is None and c.total_initiative is not None
+        ]
+        if not waiting:
+            return False
+
+        ordered = [
+            c for c in encounter.combatants
+            if c.turn_order is not None or c in waiting
+        ]
+        ordered.sort(key=lambda c: (
+            -(c.total_initiative if c.total_initiative is not None else -10**9),
+            c.turn_order is None,
+            c.turn_order if c.turn_order is not None else 10**9,
+            str(c.id),
+        ))
+        for index, combatant in enumerate(ordered, start=1):
+            combatant.turn_order = index
+        return True
+
+    @staticmethod
     def get_next_active_combatant(
         encounter: Encounter
     ) -> Tuple[Optional[Combatant], int]:
+        """Передаёт ход по инициативе, не пропуская текущий раунд.
+
+        Участники с turn_order=None ждут следующего раунда и поэтому не
+        вклиниваются в текущую последовательность. При переходе к новому
+        раунду они получают место по рассчитанной инициативе.
         """
-        Определяет следующего живого участника,
-        сохраняя исходную последовательность ходов.
-        Возвращает (следующий участник, номер раунда).
-        """
-        all_combatants = sorted(
-            [
-                c for c in encounter.combatants
-                if c.turn_order is not None
-            ],
+        ordered = sorted(
+            (c for c in encounter.combatants if c.turn_order is not None),
             key=lambda c: c.turn_order
         )
-        if not all_combatants:
+        if not ordered:
             return None, encounter.current_round
+
         current_idx = next(
-            (
-                idx for idx, c in enumerate(all_combatants)
-                if c.id == encounter.active_combatant_id
-            ),
+            (i for i, c in enumerate(ordered)
+             if c.id == encounter.active_combatant_id),
             None
         )
         if current_idx is None:
-            for combatant in all_combatants:
-                if not combatant.is_defeated:
-                    return combatant, encounter.current_round
+            first = next((c for c in ordered if not c.is_defeated), None)
+            return first, encounter.current_round
 
-            return None, encounter.current_round
-        total = len(all_combatants)
-        for step in range(1, total + 1):
-            next_idx = (current_idx + step) % total
-            candidate = all_combatants[next_idx]
-            if not candidate.is_defeated:
-                new_round = encounter.current_round
-                if next_idx <= current_idx:
-                    new_round += 1
-                return candidate, new_round
+        for step in range(1, len(ordered) + 1):
+            next_idx = (current_idx + step) % len(ordered)
+            candidate = ordered[next_idx]
+            if candidate.is_defeated:
+                continue
+            if next_idx > current_idx:
+                return candidate, encounter.current_round
+
+            # Старые участники завершили круг. На этом переходе все
+            # ожидающие новички входят в порядок инициативы.
+            if CombatService.activate_waiting_combatants(encounter):
+                first_alive = next(
+                    (c for c in sorted(encounter.combatants,
+                                       key=lambda c: c.turn_order)
+                     if not c.is_defeated),
+                    None
+                )
+                return first_alive, encounter.current_round + 1
+            return candidate, encounter.current_round + 1
+
+        # Все участники старой очереди повержены; если есть новые,
+        # их очередь наступает со следующего раунда.
+        if CombatService.activate_waiting_combatants(encounter):
+            first_alive = next(
+                (c for c in sorted(encounter.combatants,
+                                   key=lambda c: c.turn_order)
+                 if not c.is_defeated),
+                None
+            )
+            if first_alive is not None:
+                return first_alive, encounter.current_round + 1
         return None, encounter.current_round
 
     @staticmethod

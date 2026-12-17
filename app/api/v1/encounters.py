@@ -16,6 +16,7 @@ from app.schemas.schemas import (
 )
 from app.services.monster_service import CombatantFactory
 from app.services.export_service import ExportService
+from app.services.initiative import InitiativeService
 
 router = APIRouter(prefix="/encounters", tags=["Encounters"])
 
@@ -84,7 +85,7 @@ async def add_combatant(
     session: AsyncSession = Depends(get_async_session)
 ):
     """Прямое/ручное добавление участника без использования шаблонов."""
-    await _get_encounter_or_404(encounter_id, session)
+    encounter = await _get_encounter_or_404(encounter_id, session)
 
     combatant = Combatant(
         encounter_id=encounter_id,
@@ -97,6 +98,11 @@ async def add_combatant(
         initiative_modifier=combatant_data.initiative_modifier,
         initiative_roll=combatant_data.initiative_roll,
     )
+    if encounter.status == EncounterStatus.IN_PROGRESS:
+        try:
+            InitiativeService.prepare_late_combatant(combatant)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
     session.add(combatant)
     await session.commit()
 
@@ -122,6 +128,8 @@ async def add_character_to_encounter(
         encounter_id=encounter_id,
         initiative_roll=body.initiative_roll
     )
+    if encounter.status == EncounterStatus.IN_PROGRESS:
+        InitiativeService.prepare_late_combatant(combatant)
     session.add(combatant)
     await session.commit()
 
@@ -148,6 +156,8 @@ async def add_monster_to_encounter(
         encounter_id=encounter_id,
         custom_name=body.custom_name
     )
+    if encounter.status == EncounterStatus.IN_PROGRESS:
+        InitiativeService.prepare_late_combatant(combatant)
     session.add(combatant)
     await session.commit()
 
