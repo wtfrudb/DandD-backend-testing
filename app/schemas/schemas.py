@@ -76,6 +76,9 @@ class CombatantRead(BaseModel):
     initiative_roll: Optional[int]
     total_initiative: Optional[int]
     turn_order: Optional[int]
+    tie_break_roll: Optional[int] = None
+    tie_break_total: Optional[int] = None
+    tie_break_resolved: bool = False
     is_defeated: bool
     model_config = ConfigDict(from_attributes=True)
 
