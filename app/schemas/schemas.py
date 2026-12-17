@@ -1,8 +1,13 @@
 import uuid
 from datetime import datetime
-from typing import Optional, List, Annotated
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Optional, List, Annotated, Literal
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.models.models import EncounterStatus, EventType
+
+def normalize_character_name(value):
+    """Убирает крайние пробелы до проверки длины и непустого значения."""
+    return value.strip() if isinstance(value, str) else value
+
 
 class CharacterBase(BaseModel):
     name: str = Field(..., max_length=100)
@@ -10,8 +15,16 @@ class CharacterBase(BaseModel):
     initiative_modifier: int = 0
     max_hp: int = Field(..., gt=0)
 
+
 class CharacterCreate(CharacterBase):
-    pass
+    name: str = Field(..., min_length=1, max_length=100)
+    # Только участник-игрок или NPC. Класс D&D (wizard, fighter и т. п.) — не тип.
+    type: Literal["player", "npc"] = "player"
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        return normalize_character_name(value)
 
 class CharacterRead(CharacterBase):
     id: uuid.UUID
@@ -94,9 +107,14 @@ class AddMonsterCombatantRequest(BaseModel):
     custom_name: Optional[str] = None
 
 class CharacterUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
     max_hp: int | None = Field(default=None, gt=0)
     initiative_modifier: int | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        return normalize_character_name(value)
 
 
 class MonsterTemplateUpdate(BaseModel):

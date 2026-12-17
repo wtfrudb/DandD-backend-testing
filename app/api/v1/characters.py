@@ -10,6 +10,27 @@ from app.schemas.schemas import CharacterCreate, CharacterRead, CharacterUpdate
 
 router = APIRouter(prefix="/characters", tags=["Characters"])
 
+
+async def _ensure_unique_character_name(
+    session: AsyncSession,
+    name: str,
+    exclude_id: uuid.UUID | None = None,
+) -> None:
+    """Запрещает одинаковые имена без учёта регистра и крайних пробелов.
+
+    Это проверка в API без изменения существующей схемы SQLite.
+    """
+    result = await session.execute(select(Character.id, Character.name))
+    requested_name = name.strip().casefold()
+    for existing_id, existing_name in result.all():
+        if existing_id == exclude_id:
+            continue
+        if existing_name.strip().casefold() == requested_name:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Персонаж с таким именем уже существует",
+            )
+
 @router.post("/", response_model=CharacterRead, status_code=status.HTTP_201_CREATED, description="Создание игрока")
 async def create_character(
     char_data: CharacterCreate,
@@ -18,6 +39,7 @@ async def create_character(
     """
     Создание нового игрока
     """
+    await _ensure_unique_character_name(session, char_data.name)
     character = Character(**char_data.model_dump())
     session.add(character)
     await session.commit()
@@ -68,6 +90,10 @@ async def update_character(
         raise HTTPException(
             status_code=400,
             detail="Не указаны данные для обновления"
+        )
+    if "name" in update_data:
+        await _ensure_unique_character_name(
+            session, update_data["name"], exclude_id=character.id
         )
     for field, value in update_data.items():
         setattr(character, field, value)
