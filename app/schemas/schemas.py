@@ -14,6 +14,7 @@ class CharacterBase(BaseModel):
     type: str = "player"
     initiative_modifier: int = 0
     max_hp: int = Field(..., gt=0)
+    description: Optional[str] = None
 
 
 class CharacterCreate(CharacterBase):
@@ -117,6 +118,7 @@ class CharacterUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     max_hp: int | None = Field(default=None, gt=0)
     initiative_modifier: int | None = None
+    description: str | None = None
 
     @field_validator("name", mode="before")
     @classmethod

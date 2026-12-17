@@ -86,6 +86,10 @@ async def update_character(
         exclude_unset=True,
         exclude_none=True
     )
+    # Явно переданный null очищает описание. Для остальных полей
+    # сохраняем прежнюю обработку null как отсутствующего значения.
+    if "description" in char_data.model_fields_set:
+        update_data["description"] = char_data.description
     if not update_data:
         raise HTTPException(
             status_code=400,
