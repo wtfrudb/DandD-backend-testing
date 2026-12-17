@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="21" skipped="0" tests="174" time="60.042" timestamp="2026-12-17T01:22:20.477463+03:00" hostname="DESKTOP-K5QV8BB"><testcase classname="tests.test_characters" name="test_b01_create_and_read_back" time="4.227" /><testcase classname="tests.test_characters" name="test_b02_duplicate_name_must_be_rejected" time="0.320"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: создан второй персонаж с тем же именем: HTTP 201, ответ {&quot;name&quot;:&quot;Дубликат_201138b922f9&quot;,&quot;type&quot;:&quot;player&quot;,&quot;initiative_modifier&quot;:0,&quot;max_hp&quot;:20,&quot;id&quot;:&quot;b9bbbe07-dd30-4944-810b-fbf179856c2a&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:22:26&quot;}&#10;assert 201 in (400, 409, 422)&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475989160&gt;
+
+    def test_b02_duplicate_name_must_be_rejected(api):
+        """B-02: имя персонажа в библиотеке должно быть уникальным (ТЗ)."""
+        name = unique_name("Дубликат")
+        create(api, name=name)
+        response = api.post(CHARACTERS, json=payload(name))
+&gt;       assert response.status_code in (400, 409, 422), (
+            "НАРУШЕНИЕ ТЗ: создан второй персонаж с тем же именем: "
+            f"HTTP {response.status_code}, ответ {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: создан второй персонаж с тем же именем: HTTP 201, ответ {"name":"Дубликат_201138b922f9","type":"player","initiative_modifier":0,"max_hp":20,"id":"b9bbbe07-dd30-4944-810b-fbf179856c2a","created_at":"2026-12-16T22:22:26"}
+E       assert 201 in (400, 409, 422)
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_characters.py:77: AssertionError</failure></testcase><testcase classname="tests.test_characters" name="test_b03_missing_name_rejected" time="0.292" /><testcase classname="tests.test_characters" name="test_b03_blank_name_rejected[]" time="0.245"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP 201, {&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;player&quot;,&quot;initiative_modifier&quot;:0,&quot;max_hp&quot;:20,&quot;id&quot;:&quot;b9099f82-91ff-47fd-86d9-15b9a40caaab&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:22:27&quot;}&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x000002747598AD80&gt;, bad_name = ''
+
+    @pytest.mark.parametrize("bad_name", ["", "   "])
+    def test_b03_blank_name_rejected(api, bad_name):
+        """B-03b: пустое имя и имя из одних пробелов запрещены."""
+        response = api.post(CHARACTERS, json=payload(bad_name))
+&gt;       assert response.status_code == 422, (
+            f"НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP {response.status_code}, {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP 201, {"name":"","type":"player","initiative_modifier":0,"max_hp":20,"id":"b9099f82-91ff-47fd-86d9-15b9a40caaab","created_at":"2026-12-16T22:22:27"}
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_characters.py:95: AssertionError</failure></testcase><testcase classname="tests.test_characters" name="test_b03_blank_name_rejected[   ]" time="0.255"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP 201, {&quot;name&quot;:&quot;   &quot;,&quot;type&quot;:&quot;player&quot;,&quot;initiative_modifier&quot;:0,&quot;max_hp&quot;:20,&quot;id&quot;:&quot;f33a3407-ad56-43c9-9024-2136009ee2a8&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:22:27&quot;}&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x000002747598A570&gt;, bad_name = '   '
+
+    @pytest.mark.parametrize("bad_name", ["", "   "])
+    def test_b03_blank_name_rejected(api, bad_name):
+        """B-03b: пустое имя и имя из одних пробелов запрещены."""
+        response = api.post(CHARACTERS, json=payload(bad_name))
+&gt;       assert response.status_code == 422, (
+            f"НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP {response.status_code}, {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: пустое имя принято, HTTP 201, {"name":"   ","type":"player","initiative_modifier":0,"max_hp":20,"id":"f33a3407-ad56-43c9-9024-2136009ee2a8","created_at":"2026-12-16T22:22:27"}
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_characters.py:95: AssertionError</failure></testcase><testcase classname="tests.test_characters" name="test_b04_modifier_may_be_negative_zero_or_positive[-7]" time="0.295" /><testcase classname="tests.test_characters" name="test_b04_modifier_may_be_negative_zero_or_positive[0]" time="0.234" /><testcase classname="tests.test_characters" name="test_b04_modifier_may_be_negative_zero_or_positive[5]" time="0.277" /><testcase classname="tests.test_characters" name="test_b05_player_and_npc_types[player]" time="0.247" /><testcase classname="tests.test_characters" name="test_b05_player_and_npc_types[npc]" time="0.352" /><testcase classname="tests.test_characters" name="test_b06_update_existing_character" time="0.325" /><testcase classname="tests.test_characters" name="test_b07_delete_character" time="0.339" /><testcase classname="tests.test_characters" name="test_b08_list_characters_sorted_by_name" time="0.304" /><testcase classname="tests.test_characters" name="test_b09_get_unknown_character_returns_404" time="0.255" /><testcase classname="tests.test_characters" name="test_b10_update_unknown_character_returns_404" time="0.248" /><testcase classname="tests.test_characters" name="test_b11_delete_unknown_character_returns_404" time="0.284" /><testcase classname="tests.test_characters" name="test_b12_empty_patch_rejected" time="0.249" /><testcase classname="tests.test_characters" name="test_b13_create_with_nonpositive_hp_rejected[0]" time="0.246" /><testcase classname="tests.test_characters" name="test_b13_create_with_nonpositive_hp_rejected[-1]" time="0.277" /><testcase classname="tests.test_characters" name="test_b14_patch_with_zero_hp_rejected" time="0.290" /><testcase classname="tests.test_characters" name="test_b15_name_longer_than_100_characters_rejected" time="0.277" /><testcase classname="tests.test_characters" name="test_b16_noninteger_modifier_rejected" time="0.307" /><testcase classname="tests.test_characters" name="test_b17_unsupported_character_type_rejected" time="0.330"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: произвольный type принят, HTTP 201, {&quot;name&quot;:&quot;Герой_7d5b04453258&quot;,&quot;type&quot;:&quot;wizard&quot;,&quot;initiative_modifier&quot;:0,&quot;max_hp&quot;:20,&quot;id&quot;:&quot;4e9257e0-8e05-4e33-9a16-a4a4b0cd88f8&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:22:32&quot;}&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475A351F0&gt;
+
+    def test_b17_unsupported_character_type_rejected(api):
+        """B-17: тип должен быть player или npc по согласованному ТЗ."""
+        response = api.post(CHARACTERS, json=payload(char_type="wizard"))
+&gt;       assert response.status_code == 422, (
+            f"НАРУШЕНИЕ ТЗ: произвольный type принят, HTTP {response.status_code}, {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: произвольный type принят, HTTP 201, {"name":"Герой_7d5b04453258","type":"wizard","initiative_modifier":0,"max_hp":20,"id":"4e9257e0-8e05-4e33-9a16-a4a4b0cd88f8","created_at":"2026-12-16T22:22:32"}
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_characters.py:206: AssertionError</failure></testcase><testcase classname="tests.test_characters" name="test_b18_rename_to_existing_name_rejected" time="0.397"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: переименование создало дубликат имени: HTTP 200, ответ {&quot;name&quot;:&quot;Первый_f45960e5e839&quot;,&quot;type&quot;:&quot;player&quot;,&quot;initiative_modifier&quot;:0,&quot;max_hp&quot;:20,&quot;id&quot;:&quot;e002bcac-9536-4404-9e5d-56651d0feb6d&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:22:33&quot;}&#10;assert 200 in (400, 409, 422)&#10; +  where 200 = &lt;Response [200 OK]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475A1FA40&gt;
+
+    def test_b18_rename_to_existing_name_rejected(api):
+        """B-18: редактирование тоже не должно создавать дубликат имени."""
+        existing = create(api, name=unique_name("Первый"))
+        another = create(api, name=unique_name("Второй"))
+        response = api.patch(CHARACTERS + another["id"], json={"name": existing["name"]})
+&gt;       assert response.status_code in (400, 409, 422), (
+            "НАРУШЕНИЕ ТЗ: переименование создало дубликат имени: "
+            f"HTTP {response.status_code}, ответ {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: переименование создало дубликат имени: HTTP 200, ответ {"name":"Первый_f45960e5e839","type":"player","initiative_modifier":0,"max_hp":20,"id":"e002bcac-9536-4404-9e5d-56651d0feb6d","created_at":"2026-12-16T22:22:33"}
+E       assert 200 in (400, 409, 422)
+E        +  where 200 = &lt;Response [200 OK]&gt;.status_code
+
+tests\test_characters.py:216: AssertionError</failure></testcase><testcase classname="tests.test_characters" name="test_b19_invalid_character_id_rejected" time="0.234" /><testcase classname="tests.test_characters" name="test_b20_missing_max_hp_rejected" time="0.269" /><testcase classname="tests.test_combat_api" name="test_ca01_new_encounter_is_draft_round_one" time="4.028" /><testcase classname="tests.test_combat_api" name="test_ca02_participants_have_initial_hp" time="0.274" /><testcase classname="tests.test_combat_api" name="test_ca03_start_selects_highest_initiative" time="0.268" /><testcase classname="tests.test_combat_api" name="test_ca04_next_turn_moves_to_next_participant" time="0.454" /><testcase classname="tests.test_combat_api" name="test_ca05_next_turn_after_last_increments_round" time="0.645" /><testcase classname="tests.test_combat_api" name="test_ca06_damage_decreases_hp" time="0.405" /><testcase classname="tests.test_combat_api" name="test_ca07_damage_cannot_make_hp_negative" time="0.304" /><testcase classname="tests.test_combat_api" name="test_ca08_healing_not_capped_at_original_hp[1-21]" time="0.271"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; получено 20, ожидалось 21&#10;assert 20 == 21">api = &lt;httpx.Client object at 0x0000027475A1CBF0&gt;, healing = 1, expected = 21
+
+    @pytest.mark.parametrize("healing, expected", [(1, 21), (15, 35)])
+    def test_ca08_healing_not_capped_at_original_hp(api, healing, expected):
+        """ТЗ: верхнего ограничения лечения нет."""
+        eid = create_battle(api)
+        p = add(api, eid, "Маша", 12, hp=20)
+        r = hp(api, eid, p["id"], healing)
+        assert r.status_code == 200, r.text
+        actual = participant(r.json(), "Маша")["current_hp"]
+&gt;       assert actual == expected, (
+            "НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; "
+            f"получено {actual}, ожидалось {expected}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; получено 20, ожидалось 21
+E       assert 20 == 21
+
+tests\test_combat_api.py:127: AssertionError</failure></testcase><testcase classname="tests.test_combat_api" name="test_ca08_healing_not_capped_at_original_hp[15-35]" time="0.314"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; получено 20, ожидалось 35&#10;assert 20 == 35">api = &lt;httpx.Client object at 0x0000027475989220&gt;, healing = 15, expected = 35
+
+    @pytest.mark.parametrize("healing, expected", [(1, 21), (15, 35)])
+    def test_ca08_healing_not_capped_at_original_hp(api, healing, expected):
+        """ТЗ: верхнего ограничения лечения нет."""
+        eid = create_battle(api)
+        p = add(api, eid, "Маша", 12, hp=20)
+        r = hp(api, eid, p["id"], healing)
+        assert r.status_code == 200, r.text
+        actual = participant(r.json(), "Маша")["current_hp"]
+&gt;       assert actual == expected, (
+            "НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; "
+            f"получено {actual}, ожидалось {expected}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено исходными HP; получено 20, ожидалось 35
+E       assert 20 == 35
+
+tests\test_combat_api.py:127: AssertionError</failure></testcase><testcase classname="tests.test_combat_api" name="test_ca09_healing_revives_defeated_participant" time="0.390" /><testcase classname="tests.test_combat_api" name="test_ca10_new_player_waits_until_next_round_then_takes_turn" time="0.444"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: новый участник не получил ход во втором раунде&#10;assert 'aea5007f-39a...-05149569d003' == '9f86e810-fee...-4e80d78db1d8'&#10;  &#10;  #x1B[0m#x1B[91m- 9f86e810-fee2-4598-ab43-4e80d78db1d8#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[92m+ aea5007f-39ae-4d8f-8556-05149569d003#x1B[39;49;00m#x1B[90m#x1B[39;49;00m">api = &lt;httpx.Client object at 0x0000027475A1D130&gt;
+
+    def test_ca10_new_player_waits_until_next_round_then_takes_turn(api):
+        """ТЗ: участник, добавленный в активный бой, ходит со следующего раунда."""
+        eid = create_battle(api)
+        first = add(api, eid, "Первый", 17)
+        add(api, eid, "Второй", 8)
+        start(api, eid)
+        new = add(api, eid, "Новый игрок", 12)
+        # Сейчас идёт первый круг: новый участник не должен получить ход немедленно.
+        turn1 = api.post(f"/api/v1/combat/{eid}/next-turn")
+        assert turn1.status_code == 200, turn1.text
+        assert turn1.json()["current_round"] == 1
+        assert turn1.json()["active_combatant_id"] != new["id"]
+        # Во втором круге новый участник включается в определённое инициативой место.
+        turn2 = api.post(f"/api/v1/combat/{eid}/next-turn")
+        assert turn2.status_code == 200, turn2.text
+        assert turn2.json()["current_round"] == 2
+        turn3 = api.post(f"/api/v1/combat/{eid}/next-turn")
+        assert turn3.status_code == 200, turn3.text
+&gt;       assert turn3.json()["active_combatant_id"] == new["id"], (
+            "НАРУШЕНИЕ ТЗ: новый участник не получил ход во втором раунде"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: новый участник не получил ход во втором раунде
+E       assert 'aea5007f-39a...-05149569d003' == '9f86e810-fee...-4e80d78db1d8'
+E         
+E         #x1B[0m#x1B[91m- 9f86e810-fee2-4598-ab43-4e80d78db1d8#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         #x1B[92m+ aea5007f-39ae-4d8f-8556-05149569d003#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+
+tests\test_combat_api.py:164: AssertionError</failure></testcase><testcase classname="tests.test_combat_api" name="test_ca11_new_npc_gets_generated_initiative_next_round" time="0.323"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: NPC не получил автоматически сгенерированную инициативу при добавлении&#10;assert None is not None">api = &lt;httpx.Client object at 0x0000027475A34050&gt;
+
+    def test_ca11_new_npc_gets_generated_initiative_next_round(api):
+        """ТЗ: NPC, добавленный в активный бой, автоматически получает инициативу."""
+        eid = create_battle(api)
+        add(api, eid, "Первый", 17)
+        add(api, eid, "Второй", 8)
+        start(api, eid)
+        new = add(api, eid, "Новый NPC", roll=None, npc=True)
+        data = read(api, eid)
+        current = participant(data, "Новый NPC")
+&gt;       assert current["total_initiative"] is not None, (
+            "НАРУШЕНИЕ ТЗ: NPC не получил автоматически сгенерированную инициативу при добавлении"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: NPC не получил автоматически сгенерированную инициативу при добавлении
+E       assert None is not None
+
+tests\test_combat_api.py:178: AssertionError</failure></testcase><testcase classname="tests.test_combat_api" name="test_ca12_manual_finish_persists_status_and_timestamp" time="0.429" /><testcase classname="tests.test_combat_api" name="test_ca13_delete_participant_does_not_delete_library_character" time="0.523" /><testcase classname="tests.test_combat_api" name="test_ca16_add_character_response_contains_new_participant" time="0.265"><failure message="AssertionError: POST вернул устаревший список участников: GET уже видит персонажа 62e397ae-c7e0-43e5-898a-02372ae249ef, а POST ответ=[]&#10;assert 0 == 1&#10; +  where 0 = len([])">api = &lt;httpx.Client object at 0x0000027475A6A6F0&gt;
+
+    def test_ca16_add_character_response_contains_new_participant(api):
+        """CA-16: POST добавления персонажа должен вернуть его в списке участников.
+    
+        GET выполняется отдельно для диагностики: если GET видит персонажа,
+        а POST нет, вероятно, POST возвращает устаревшее состояние боя.
+        """
+        eid = create_battle(api)
+        name = "ResponseCheck_" + uuid4().hex
+        created = api.post("/api/v1/characters/", json={
+            "name": name, "type": "player", "initiative_modifier": 0, "max_hp": 20,
+        })
+        assert created.status_code == 201, created.text
+        char_id = created.json()["id"]
+    
+        added = api.post(f"/api/v1/encounters/{eid}/combatants/character", json={
+            "character_id": char_id, "initiative_roll": 12,
+        })
+        assert added.status_code == 200, added.text
+        post_characters = [c for c in added.json()["combatants"] if c["character_id"] == char_id]
+        refreshed = read(api, eid)
+        get_characters = [c for c in refreshed["combatants"] if c["character_id"] == char_id]
+        assert len(get_characters) == 1, (
+            "Новый персонаж отсутствует и после отдельного GET: "
+            f"участники={refreshed['combatants']}"
+        )
+&gt;       assert len(post_characters) == 1, (
+            "POST вернул устаревший список участников: GET уже видит "
+            f"персонажа {char_id}, а POST ответ={added.json()['combatants']}"
+        )
+E       AssertionError: POST вернул устаревший список участников: GET уже видит персонажа 62e397ae-c7e0-43e5-898a-02372ae249ef, а POST ответ=[]
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_combat_api.py:263: AssertionError</failure></testcase><testcase classname="tests.test_combat_api" name="test_ca14_unknown_combatant_hp_returns_404" time="0.240" /><testcase classname="tests.test_combat_api" name="test_ca15_invalid_hp_amount_rejected" time="0.354" /><testcase classname="tests.test_combat_unit" name="test_cu01_damage_never_makes_hp_negative[5-15]" time="0.052" /><testcase classname="tests.test_combat_unit" name="test_cu01_damage_never_makes_hp_negative[19-1]" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu01_damage_never_makes_hp_negative[20-0]" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu01_damage_never_makes_hp_negative[35-0]" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu02_healing_has_no_maximum[1-21]" time="0.001"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP (получено 20, ожидалось 21)&#10;assert 20 == 21">healing = 1, expected = 21
+
+    @pytest.mark.parametrize("healing, expected", [(1, 21), (30, 50)])
+    def test_cu02_healing_has_no_maximum(healing, expected):
+        """ТЗ: лечение не имеет верхнего предела, даже если max_hp=20."""
+        character = member("Игрок", hp=20, max_hp=20)
+        new_hp, _ = CombatService.apply_hp_change(character, healing)
+&gt;       assert new_hp == expected, (
+            "НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP "
+            f"(получено {new_hp}, ожидалось {expected})"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP (получено 20, ожидалось 21)
+E       assert 20 == 21
+
+tests\test_combat_unit.py:46: AssertionError</failure></testcase><testcase classname="tests.test_combat_unit" name="test_cu02_healing_has_no_maximum[30-50]" time="0.001"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP (получено 20, ожидалось 50)&#10;assert 20 == 50">healing = 30, expected = 50
+
+    @pytest.mark.parametrize("healing, expected", [(1, 21), (30, 50)])
+    def test_cu02_healing_has_no_maximum(healing, expected):
+        """ТЗ: лечение не имеет верхнего предела, даже если max_hp=20."""
+        character = member("Игрок", hp=20, max_hp=20)
+        new_hp, _ = CombatService.apply_hp_change(character, healing)
+&gt;       assert new_hp == expected, (
+            "НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP "
+            f"(получено {new_hp}, ожидалось {expected})"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP (получено 20, ожидалось 50)
+E       assert 20 == 50
+
+tests\test_combat_unit.py:46: AssertionError</failure></testcase><testcase classname="tests.test_combat_unit" name="test_cu03_zero_hp_marks_character_defeated" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu04_healing_zero_hp_restores_character" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu05_next_turn_follows_order" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu06_round_increments_after_last_turn" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu07_defeated_participant_is_skipped" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu08_no_active_participant_selects_first_alive" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu09_all_defeated_no_next_turn" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu10_no_initiative_order_no_next_turn" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu11_out_of_order_list_follows_turn_order" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu12_skip_defeated_at_end_increases_round" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu13_draft_not_finished_automatically" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu14_no_auto_finish_when_sides_alive" time="0.001" /><testcase classname="tests.test_combat_unit" name="test_cu15_round_not_incremented_mid_cycle" time="0.001" /><testcase classname="tests.test_history_api" name="test_h01_created_battle_can_be_read_by_id" time="4.099" /><testcase classname="tests.test_history_api" name="test_h02_created_battle_appears_in_list" time="0.248" /><testcase classname="tests.test_history_api" name="test_h03_completed_status_and_timestamp_survive_get" time="0.300" /><testcase classname="tests.test_history_api" name="test_h04_completed_battle_is_available_in_list" time="0.453" /><testcase classname="tests.test_history_api" name="test_h05_repeated_finish_preserves_original_finish_time" time="0.294" /><testcase classname="tests.test_history_api" name="test_h06_finishing_battle_clears_active_participant" time="0.525" /><testcase classname="tests.test_history_api" name="test_h07_export_of_draft_is_valid_json_structure" time="0.244" /><testcase classname="tests.test_history_api" name="test_h08_export_contains_completed_status_and_timestamp" time="0.323" /><testcase classname="tests.test_history_api" name="test_h09_export_preserves_participants_snapshot" time="0.268" /><testcase classname="tests.test_history_api" name="test_h10_export_saves_latest_hp_and_defeated_flag" time="0.345" /><testcase classname="tests.test_history_api" name="test_h11_damage_event_is_in_history_with_amount_and_target" time="0.303" /><testcase classname="tests.test_history_api" name="test_h12_heal_event_is_in_history_with_amount" time="0.289" /><testcase classname="tests.test_history_api" name="test_h13_turn_change_saved_with_new_round" time="0.424" /><testcase classname="tests.test_history_api" name="test_h14_combat_events_still_present_after_completion" time="0.301" /><testcase classname="tests.test_history_api" name="test_h15_deleted_library_character_keeps_historical_snapshot" time="0.366" /><testcase classname="tests.test_history_api" name="test_h16_battles_have_independent_identifiers_and_exports" time="0.512" /><testcase classname="tests.test_history_api" name="test_h17_older_completed_battle_survives_new_encounter" time="0.276" /><testcase classname="tests.test_history_api" name="test_h18_unknown_battle_get_returns_404" time="0.281" /><testcase classname="tests.test_history_api" name="test_h19_unknown_battle_export_returns_404" time="0.314" /><testcase classname="tests.test_history_api" name="test_h20_invalid_id_returns_422" time="0.332" /><testcase classname="tests.test_history_api" name="test_h21_invalid_encounter_status_is_rejected" time="0.292" /><testcase classname="tests.test_history_api" name="test_h22_unknown_battle_status_update_returns_404" time="0.237" /><testcase classname="tests.test_history_api" name="test_h23_export_history_stays_after_removing_target_from_battle" time="0.323" /><testcase classname="tests.test_history_api" name="test_h24_monster_template_deletion_preserves_completed_battle" time="0.365" /><testcase classname="tests.test_history_api" name="test_h25_autofinished_encounter_is_exported_as_completed" time="0.329" /><testcase classname="tests.test_history_api" name="test_h26_fresh_battle_has_no_fictitious_history_events" time="0.260" /><testcase classname="tests.test_history_api" name="test_h27_failed_hp_request_does_not_create_history_event" time="0.281" /><testcase classname="tests.test_history_api" name="test_h28_two_hp_events_both_recorded_once" time="0.352" /><testcase classname="tests.test_history_api" name="test_h29_export_history_events_have_essential_metadata" time="0.536" /><testcase classname="tests.test_history_unit" name="test_hu01_export_has_three_top_level_sections" time="0.001" /><testcase classname="tests.test_history_unit" name="test_hu02_completed_encounter_has_status_and_finished_time" time="0.001" /><testcase classname="tests.test_history_unit" name="test_hu03_combatant_hp_and_initiative_serialized" time="0.000" /><testcase classname="tests.test_history_unit" name="test_hu04_event_type_payload_and_target_serialized" time="0.001" /><testcase classname="tests.test_history_unit" name="test_hu05_nullable_actor_and_target_are_json_null" time="0.001" /><testcase classname="tests.test_history_unit" name="test_hu06_empty_export_contains_empty_lists" time="0.000" /><testcase classname="tests.test_initiative_api" name="test_ia01_roll_initiative_sorts_players_by_final_values" time="4.316" /><testcase classname="tests.test_initiative_api" name="test_ia02_player_final_initiative_not_modified_twice" time="0.260"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: введённая итоговая инициатива 15 увеличена повторно&#10;assert 18 == 15">api = &lt;httpx.Client object at 0x0000027475B190A0&gt;
+
+    def test_ia02_player_final_initiative_not_modified_twice(api):
+        """IA-02: игрок вводит окончательную инициативу, включающую модификатор."""
+        battle = create_battle(api)
+        add(api, battle, "Игрок", roll=15, modifier=3)
+        response = api.post(f"/api/v1/combat/{battle}/roll-initiative")
+        assert response.status_code == 200, response.text
+        player = next(c for c in response.json()["combatants"] if c["name"] == "Игрок")
+&gt;       assert player["total_initiative"] == 15, (
+            "НАРУШЕНИЕ ТЗ: введённая итоговая инициатива 15 увеличена повторно"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: введённая итоговая инициатива 15 увеличена повторно
+E       assert 18 == 15
+
+tests\test_initiative_api.py:59: AssertionError</failure></testcase><testcase classname="tests.test_initiative_api" name="test_ia03_player_final_initiative_can_exceed_twenty" time="0.270"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива 23 отклонена; HTTP 422, {&quot;detail&quot;:[{&quot;type&quot;:&quot;less_than_equal&quot;,&quot;loc&quot;:[&quot;body&quot;,&quot;initiative_roll&quot;],&quot;msg&quot;:&quot;Input should be less than or equal to 20&quot;,&quot;input&quot;:23,&quot;ctx&quot;:{&quot;le&quot;:20}}]}&#10;assert 422 == 200&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475988E30&gt;
+
+    def test_ia03_player_final_initiative_can_exceed_twenty(api):
+        """IA-03: результат d20 + модификатор может быть больше 20."""
+        battle = create_battle(api)
+        created = api.post("/api/v1/characters/", json={
+            "name": "Игрок_" + uuid4().hex,
+            "type": "player", "initiative_modifier": 5, "max_hp": 20,
+        })
+        assert created.status_code == 201, created.text
+        response = api.post(f"/api/v1/encounters/{battle}/combatants/character", json={
+            "character_id": created.json()["id"], "initiative_roll": 23,
+        })
+&gt;       assert response.status_code == 200, (
+            "НАРУШЕНИЕ ТЗ: итоговая инициатива 23 отклонена; "
+            f"HTTP {response.status_code}, {response.text}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива 23 отклонена; HTTP 422, {"detail":[{"type":"less_than_equal","loc":["body","initiative_roll"],"msg":"Input should be less than or equal to 20","input":23,"ctx":{"le":20}}]}
+E       assert 422 == 200
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\test_initiative_api.py:75: AssertionError</failure></testcase><testcase classname="tests.test_initiative_api" name="test_ia04_api_tie_breaker_for_two_players" time="0.325" /><testcase classname="tests.test_initiative_api" name="test_ia05_api_repeated_tie_breaker" time="0.309" /><testcase classname="tests.test_initiative_api" name="test_ia06_api_rejects_out_of_range_tie_roll" time="0.302" /><testcase classname="tests.test_initiative_unit" name="test_i01_d20_inclusive_bounds[1]" time="0.002" /><testcase classname="tests.test_initiative_unit" name="test_i01_d20_inclusive_bounds[20]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i02_npc_initial_roll_with_modifier[4-7]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i02_npc_initial_roll_with_modifier[-3-0]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i03_npc_existing_initial_roll_not_replaced" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i04_player_enters_final_initiative_without_second_modifier[-4]" time="0.001"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; получено 9 при модификаторе -4&#10;assert 9 == 13&#10; +  where 9 = &lt;app.models.models.Combatant object at 0x0000027475824CE0&gt;.total_initiative">modifier = -4
+
+    @pytest.mark.parametrize("modifier", [-4, 0, 5])
+    def test_i04_player_enters_final_initiative_without_second_modifier(modifier):
+        """I-04: введено итоговое значение 13, модификатор повторно не добавляем."""
+        player = fighter("Игрок", npc=False, roll=13, modifier=modifier)
+        InitiativeService.calculate_and_sort([player])
+&gt;       assert player.total_initiative == 13, (
+            f"НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; "
+            f"получено {player.total_initiative} при модификаторе {modifier}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; получено 9 при модификаторе -4
+E       assert 9 == 13
+E        +  where 9 = &lt;app.models.models.Combatant object at 0x0000027475824CE0&gt;.total_initiative
+
+tests\test_initiative_unit.py:72: AssertionError</failure></testcase><testcase classname="tests.test_initiative_unit" name="test_i04_player_enters_final_initiative_without_second_modifier[0]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i04_player_enters_final_initiative_without_second_modifier[5]" time="0.001"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; получено 18 при модификаторе 5&#10;assert 18 == 13&#10; +  where 18 = &lt;app.models.models.Combatant object at 0x0000027475A481A0&gt;.total_initiative">modifier = 5
+
+    @pytest.mark.parametrize("modifier", [-4, 0, 5])
+    def test_i04_player_enters_final_initiative_without_second_modifier(modifier):
+        """I-04: введено итоговое значение 13, модификатор повторно не добавляем."""
+        player = fighter("Игрок", npc=False, roll=13, modifier=modifier)
+        InitiativeService.calculate_and_sort([player])
+&gt;       assert player.total_initiative == 13, (
+            f"НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; "
+            f"получено {player.total_initiative} при модификаторе {modifier}"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; получено 18 при модификаторе 5
+E       assert 18 == 13
+E        +  where 18 = &lt;app.models.models.Combatant object at 0x0000027475A481A0&gt;.total_initiative
+
+tests\test_initiative_unit.py:72: AssertionError</failure></testcase><testcase classname="tests.test_initiative_unit" name="test_i05_player_requires_initiative" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i06_descending_initial_order" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i07_initial_equal_initiatives_detected" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i08_no_ties_when_initiatives_differ" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i09_independent_tie_groups" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i10_player_tie_breaker_orders_by_raw_d20" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i11_tie_breaker_never_adds_modifier_to_d20" time="0.027"><failure message="AssertionError: НАРУШЕНИЕ ТЗ: при Tie-Breaker используются модификаторы вместо чистого d20&#10;assert ['Маша', 'Гоблин'] == ['Гоблин', 'Маша']&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[33m'#x1B[39;49;00m#x1B[33mМаша#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[33m'#x1B[39;49;00m#x1B[33mГоблин#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  &#10;  Full diff: (-: missing in left side, +: extra in left side)&#10;  #x1B[0m#x1B[90m #x1B[39;49;00m [#x1B[90m#x1B[39;49;00m&#10;  #x1B[0m#x1B[92m+     'Маша',#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;[+3 more lines; full report in element text]">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000027475A48EC0&gt;
+
+    def test_i11_tie_breaker_never_adds_modifier_to_d20(monkeypatch):
+        """I-11: 2 против 7: NPC побеждает, даже если модификаторы противоположны."""
+        a, b = tied_pair(a_mod=5, b_mod=-2)
+        monkeypatch.setattr(InitiativeService, "roll_d20", staticmethod(lambda: 7))
+        ordered = InitiativeService.resolve_ties([a, b], {a.id: 2})
+&gt;       assert [c.name for c in ordered] == ["Гоблин", "Маша"], (
+            "НАРУШЕНИЕ ТЗ: при Tie-Breaker используются модификаторы вместо чистого d20"
+        )
+E       AssertionError: НАРУШЕНИЕ ТЗ: при Tie-Breaker используются модификаторы вместо чистого d20
+E       assert ['Маша', 'Гоблин'] == ['Гоблин', 'Маша']
+E         
+E         At index 0 diff: #x1B[0m#x1B[33m'#x1B[39;49;00m#x1B[33mМаша#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[33m'#x1B[39;49;00m#x1B[33mГоблин#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         #x1B[0m#x1B[90m #x1B[39;49;00m [#x1B[90m#x1B[39;49;00m
+E         #x1B[0m#x1B[92m+     'Маша',#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         #x1B[0m#x1B[90m #x1B[39;49;00m     'Гоблин',#x1B[90m#x1B[39;49;00m
+E         #x1B[0m#x1B[91m-     'Маша',#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E         #x1B[0m#x1B[90m #x1B[39;49;00m ]#x1B[90m#x1B[39;49;00m
+
+tests\test_initiative_unit.py:136: AssertionError</failure></testcase><testcase classname="tests.test_initiative_unit" name="test_i12_primary_totals_unchanged_after_tie_breaker" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i13_repeated_ties_require_another_reroll" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i14_only_remaining_tied_members_are_rerolled" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i15_unrelated_participants_keep_positions" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i16_tie_break_roll_out_of_range_rejected[0]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i16_tie_break_roll_out_of_range_rejected[21]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i16_tie_break_roll_out_of_range_rejected[-1]" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i17_missing_player_roll_rejected" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i18_extra_player_roll_rejected" time="0.000" /><testcase classname="tests.test_initiative_unit" name="test_i19_no_unresolved_ties_rejected" time="0.001" /><testcase classname="tests.test_initiative_unit" name="test_i20_npc_only_tie_uses_generated_d20" time="0.001" /><testcase classname="tests.test_monsters_api" name="test_ma01_create_monster_fields_and_id" time="4.165" /><testcase classname="tests.test_monsters_api" name="test_ma02_get_monster_by_id" time="0.235" /><testcase classname="tests.test_monsters_api" name="test_ma03_list_contains_created_monster" time="0.221" /><testcase classname="tests.test_monsters_api" name="test_ma04_list_sorted_by_name" time="0.229" /><testcase classname="tests.test_monsters_api" name="test_ma05_default_npc_type" time="0.208" /><testcase classname="tests.test_monsters_api" name="test_ma06_create_missing_name_rejected" time="0.207" /><testcase classname="tests.test_monsters_api" name="test_ma07_blank_monster_name_rejected[]" time="0.245"><failure message="AssertionError: ('Пустое имя монстра принято', '{&quot;name&quot;:&quot;&quot;,&quot;type&quot;:&quot;npc&quot;,&quot;initiative_modifier&quot;:2,&quot;max_hp&quot;:20,&quot;description&quot;:&quot;Тестовое описание&quot;,&quot;id&quot;:&quot;c6050e30-05af-48bb-9ebc-d10dbf57433e&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:23:08&quot;}')&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475A89A90&gt;, name = ''
+
+    @pytest.mark.parametrize("name", ["", "   "])
+    def test_ma07_blank_monster_name_rejected(api, name):
+        response = api.post(MONSTERS, json=monster_payload(name=name))
+&gt;       assert response.status_code == 422, ("Пустое имя монстра принято", response.text)
+E       AssertionError: ('Пустое имя монстра принято', '{"name":"","type":"npc","initiative_modifier":2,"max_hp":20,"description":"Тестовое описание","id":"c6050e30-05af-48bb-9ebc-d10dbf57433e","created_at":"2026-12-16T22:23:08"}')
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_monsters_api.py:107: AssertionError</failure></testcase><testcase classname="tests.test_monsters_api" name="test_ma07_blank_monster_name_rejected[   ]" time="0.248"><failure message="AssertionError: ('Пустое имя монстра принято', '{&quot;name&quot;:&quot;   &quot;,&quot;type&quot;:&quot;npc&quot;,&quot;initiative_modifier&quot;:2,&quot;max_hp&quot;:20,&quot;description&quot;:&quot;Тестовое описание&quot;,&quot;id&quot;:&quot;937b612c-951e-4108-84eb-c781160baefe&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:23:08&quot;}')&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475B13FE0&gt;, name = '   '
+
+    @pytest.mark.parametrize("name", ["", "   "])
+    def test_ma07_blank_monster_name_rejected(api, name):
+        response = api.post(MONSTERS, json=monster_payload(name=name))
+&gt;       assert response.status_code == 422, ("Пустое имя монстра принято", response.text)
+E       AssertionError: ('Пустое имя монстра принято', '{"name":"   ","type":"npc","initiative_modifier":2,"max_hp":20,"description":"Тестовое описание","id":"937b612c-951e-4108-84eb-c781160baefe","created_at":"2026-12-16T22:23:08"}')
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_monsters_api.py:107: AssertionError</failure></testcase><testcase classname="tests.test_monsters_api" name="test_ma08_nonpositive_hp_rejected[0]" time="0.228" /><testcase classname="tests.test_monsters_api" name="test_ma08_nonpositive_hp_rejected[-5]" time="0.214" /><testcase classname="tests.test_monsters_api" name="test_ma09_name_longer_than_100_rejected" time="0.439" /><testcase classname="tests.test_monsters_api" name="test_ma10_noninteger_modifier_rejected" time="0.374" /><testcase classname="tests.test_monsters_api" name="test_ma11_monster_type_must_be_npc" time="0.252"><failure message="AssertionError: ('Шаблон монстра принят как player', '{&quot;name&quot;:&quot;Монстр_be667ae1cf4b485799ef3faebb801ffe&quot;,&quot;type&quot;:&quot;player&quot;,&quot;initiative_modifier&quot;:2,&quot;max_hp&quot;:20,&quot;description&quot;:&quot;Тестовое описание&quot;,&quot;id&quot;:&quot;2efd9c50-7eee-4cc9-a1b9-3dd5fd352764&quot;,&quot;created_at&quot;:&quot;2026-12-16T22:23:10&quot;}')&#10;assert 201 == 422&#10; +  where 201 = &lt;Response [201 Created]&gt;.status_code">api = &lt;httpx.Client object at 0x0000027475A1E8D0&gt;
+
+    def test_ma11_monster_type_must_be_npc(api):
+        response = api.post(MONSTERS, json=monster_payload(type_="player"))
+&gt;       assert response.status_code == 422, ("Шаблон монстра принят как player", response.text)
+E       AssertionError: ('Шаблон монстра принят как player', '{"name":"Монстр_be667ae1cf4b485799ef3faebb801ffe","type":"player","initiative_modifier":2,"max_hp":20,"description":"Тестовое описание","id":"2efd9c50-7eee-4cc9-a1b9-3dd5fd352764","created_at":"2026-12-16T22:23:10"}')
+E       assert 201 == 422
+E        +  where 201 = &lt;Response [201 Created]&gt;.status_code
+
+tests\test_monsters_api.py:128: AssertionError</failure></testcase><testcase classname="tests.test_monsters_api" name="test_ma12_patch_name" time="0.325" /><testcase classname="tests.test_monsters_api" name="test_ma13_patch_hp" time="0.271" /><testcase classname="tests.test_monsters_api" name="test_ma14_patch_modifier" time="0.274" /><testcase classname="tests.test_monsters_api" name="test_ma15_patch_description" time="0.482"><failure message="AssertionError: (400, '{&quot;detail&quot;:&quot;Не указаны данные для обновления&quot;}')&#10;assert 400 == 200&#10; +  where 400 = &lt;Response [400 Bad Request]&gt;.status_code">api = &lt;httpx.Client object at 0x00000274759888C0&gt;
+
+    def test_ma15_patch_description(api):
+        """Описание монстра — редактируемое поле шаблона."""
+        t = created(api)
+&gt;       updated = checked(api.patch(MONSTERS + t["id"], json={"description": "Исправленное описание"}))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_monsters_api.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = &lt;Response [400 Bad Request]&gt;, code = 200
+
+    def checked(response, code=200):
+&gt;       assert response.status_code == code, (response.status_code, response.text)
+E       AssertionError: (400, '{"detail":"Не указаны данные для обновления"}')
+E       assert 400 == 200
+E        +  where 400 = &lt;Response [400 Bad Request]&gt;.status_code
+
+tests\test_monsters_api.py:41: AssertionError</failure></testcase><testcase classname="tests.test_monsters_api" name="test_ma16_patch_empty_rejected" time="0.247" /><testcase classname="tests.test_monsters_api" name="test_ma17_patch_invalid_hp_rejected" time="0.466" /><testcase classname="tests.test_monsters_api" name="test_ma18_get_unknown_returns_404" time="0.346" /><testcase classname="tests.test_monsters_api" name="test_ma19_patch_unknown_returns_404" time="0.250" /><testcase classname="tests.test_monsters_api" name="test_ma20_delete_monster_then_get_404" time="0.261" /><testcase classname="tests.test_monsters_api" name="test_ma21_delete_unknown_returns_404" time="0.233" /><testcase classname="tests.test_monsters_api" name="test_ma22_add_monster_to_battle_copies_snapshot" time="0.267" /><testcase classname="tests.test_monsters_api" name="test_ma23_custom_name_in_battle_does_not_rename_template" time="0.320" /><testcase classname="tests.test_monsters_api" name="test_ma24_template_update_does_not_change_existing_combatant" time="0.356" /><testcase classname="tests.test_monsters_api" name="test_ma25_deleted_template_does_not_erase_completed_encounter" time="0.354" /><testcase classname="tests.test_monsters_api" name="test_ma26_delete_combatant_keeps_monster_template" time="0.360" /><testcase classname="tests.test_monsters_api" name="test_ma27_unknown_monster_cannot_be_added" time="0.264" /><testcase classname="tests.test_monsters_api" name="test_ma28_unknown_battle_cannot_receive_monster" time="0.268" /><testcase classname="tests.test_monsters_api" name="test_ma29_invalid_monster_uuid_rejected" time="0.291" /><testcase classname="tests.test_monsters_unit" name="test_mu01_default_name_from_template" time="0.004" /><testcase classname="tests.test_monsters_unit" name="test_mu02_custom_combatant_name" time="0.006" /><testcase classname="tests.test_monsters_unit" name="test_mu03_initial_and_max_hp_match_template[1]" time="0.002" /><testcase classname="tests.test_monsters_unit" name="test_mu03_initial_and_max_hp_match_template[20]" time="0.001" /><testcase classname="tests.test_monsters_unit" name="test_mu03_initial_and_max_hp_match_template[200]" time="0.001" /><testcase classname="tests.test_monsters_unit" name="test_mu04_initiative_modifier_is_copied[-5]" time="0.001" /><testcase classname="tests.test_monsters_unit" name="test_mu04_initiative_modifier_is_copied[0]" time="0.001" /><testcase classname="tests.test_monsters_unit" name="test_mu04_initiative_modifier_is_copied[7]" time="0.001" /><testcase classname="tests.test_monsters_unit" name="test_mu05_new_monster_is_npc_and_roll_pending" time="0.000" /><testcase classname="tests.test_monsters_unit" name="test_mu06_factory_links_correct_template_and_encounter" time="0.000" /><testcase classname="tests.test_monsters_unit" name="test_mu07_combatant_snapshot_independent_of_template_edits" time="0.000" /><testcase classname="tests.test_smoke" name="test_sm01_backend_starts" time="3.731" /><testcase classname="tests.test_smoke" name="test_sm02_swagger_docs_available" time="0.284" /><testcase classname="tests.test_smoke" name="test_sm03_empty_character_list" time="0.276" /></testsuite></testsuites>

@@ -1,0 +1,6 @@
+[run]
+source = app
+branch = True
+patch = subprocess
+parallel = True
+relative_files = True

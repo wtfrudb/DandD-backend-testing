@@ -1,0 +1,6 @@
+﻿scenario,requests,mean_ms,median_ms,p95_ms,max_ms
+P01_GET_characters_30,30,4.95,3.15,4.58,56.39
+P02_GET_encounters_30,30,4.11,3.56,7.44,7.64
+P03_GET_monsters_30,30,3.75,3.37,6.29,6.48
+P04_POST_and_GET_characters_30,30,10.37,9.48,21.13,23.11
+P05_8_parallel_clients_40_GET,40,23.58,17.86,46.9,74.72
