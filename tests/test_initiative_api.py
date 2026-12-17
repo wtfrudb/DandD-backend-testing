@@ -39,7 +39,7 @@ def sorted_names(response):
 
 
 def test_ia01_roll_initiative_sorts_players_by_final_values(api):
-    """IA-01: API сортирует игроков по убыванию готовых инициатив."""
+    """IA-01: API сортирует игроков по убыванию рассчитанной инициативы."""
     battle = create_battle(api)
     add(api, battle, "Низкий", roll=3)
     add(api, battle, "Высокий", roll=16)
@@ -49,20 +49,19 @@ def test_ia01_roll_initiative_sorts_players_by_final_values(api):
     assert response.json()["status"] == "in_progress"
 
 
-def test_ia02_player_final_initiative_not_modified_twice(api):
-    """IA-02: игрок вводит окончательную инициативу, включающую модификатор."""
+def test_ia02_player_d20_roll_plus_modifier(api):
+    """IA-02: игрок сообщает бросок 15, программа прибавляет +3 = 18."""
     battle = create_battle(api)
     add(api, battle, "Игрок", roll=15, modifier=3)
     response = api.post(f"/api/v1/combat/{battle}/roll-initiative")
     assert response.status_code == 200, response.text
     player = next(c for c in response.json()["combatants"] if c["name"] == "Игрок")
-    assert player["total_initiative"] == 15, (
-        "НАРУШЕНИЕ ТЗ: введённая итоговая инициатива 15 увеличена повторно"
-    )
+    assert player["initiative_roll"] == 15
+    assert player["total_initiative"] == 18
 
 
-def test_ia03_player_final_initiative_can_exceed_twenty(api):
-    """IA-03: результат d20 + модификатор может быть больше 20."""
+def test_ia03_final_initiative_can_exceed_twenty_with_valid_roll(api):
+    """IA-03: передаём d20=20, модификатор +5, получаем итог 25."""
     battle = create_battle(api)
     created = api.post("/api/v1/characters/", json={
         "name": "Игрок_" + uuid4().hex,
@@ -70,12 +69,29 @@ def test_ia03_player_final_initiative_can_exceed_twenty(api):
     })
     assert created.status_code == 201, created.text
     response = api.post(f"/api/v1/encounters/{battle}/combatants/character", json={
+        "character_id": created.json()["id"], "initiative_roll": 20,
+    })
+    assert response.status_code == 200, response.text
+    started = api.post(f"/api/v1/combat/{battle}/roll-initiative")
+    assert started.status_code == 200, started.text
+    player = next(c for c in started.json()["combatants"]
+                  if c["character_id"] == created.json()["id"])
+    assert player["initiative_roll"] == 20
+    assert player["total_initiative"] == 25
+
+
+def test_ia03_raw_d20_outside_range_is_rejected(api):
+    """IA-03: в поле броска кубика нельзя передавать итоговое значение 23."""
+    battle = create_battle(api)
+    created = api.post("/api/v1/characters/", json={
+        "name": "Игрок_" + uuid4().hex,
+        "type": "player", "initiative_modifier": 3, "max_hp": 20,
+    })
+    assert created.status_code == 201, created.text
+    response = api.post(f"/api/v1/encounters/{battle}/combatants/character", json={
         "character_id": created.json()["id"], "initiative_roll": 23,
     })
-    assert response.status_code == 200, (
-        "НАРУШЕНИЕ ТЗ: итоговая инициатива 23 отклонена; "
-        f"HTTP {response.status_code}, {response.text}"
-    )
+    assert response.status_code == 422, response.text
 
 
 def test_ia04_api_tie_breaker_for_two_players(api):

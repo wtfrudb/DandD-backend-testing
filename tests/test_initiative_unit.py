@@ -64,14 +64,21 @@ def test_i03_npc_existing_initial_roll_not_replaced(monkeypatch):
     assert npc.total_initiative == 8
 
 
-@pytest.mark.parametrize("modifier", [-4, 0, 5])
-def test_i04_player_enters_final_initiative_without_second_modifier(modifier):
-    """I-04: введено итоговое значение 13, модификатор повторно не добавляем."""
-    player = fighter("Игрок", npc=False, roll=13, modifier=modifier)
+@pytest.mark.parametrize("roll,modifier,expected", [
+    (13, -4, 9), (13, 0, 13), (13, 5, 18),
+    (20, 5, 25), (1, -4, -3),
+])
+def test_i04_player_roll_plus_modifier(roll, modifier, expected):
+    """I-04: игрок вводит бросок d20, Backend прибавляет модификатор.
+
+    Итоговая инициатива может быть больше 20 или отрицательной.
+    """
+    player = fighter("Игрок", npc=False, roll=roll, modifier=modifier)
     InitiativeService.calculate_and_sort([player])
-    assert player.total_initiative == 13, (
-        f"НАРУШЕНИЕ ТЗ: итоговая инициатива игрока должна быть 13; "
-        f"получено {player.total_initiative} при модификаторе {modifier}"
+    assert player.initiative_roll == roll
+    assert player.total_initiative == expected, (
+        f"Бросок {roll}, модификатор {modifier}: ожидалось {expected}, "
+        f"получено {player.total_initiative}"
     )
 
 

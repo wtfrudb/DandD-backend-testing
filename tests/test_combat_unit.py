@@ -2,7 +2,7 @@
 Запуск: python -m pytest -v tests/test_combat_unit.py
 
 Здесь проверяются именно методы CombatService, без HTTP и без БД.
-Некоторые ожидаемые падения сигнализируют о расхождении с согласованным ТЗ.
+Лечение ограничено максимальным HP согласно уточнённому ТЗ.
 """
 from uuid import uuid4
 import pytest
@@ -38,15 +38,16 @@ def test_cu01_damage_never_makes_hp_negative(damage, expected):
     assert character.current_hp == expected
 
 
-@pytest.mark.parametrize("healing, expected", [(1, 21), (30, 50)])
-def test_cu02_healing_has_no_maximum(healing, expected):
-    """ТЗ: лечение не имеет верхнего предела, даже если max_hp=20."""
-    character = member("Игрок", hp=20, max_hp=20)
-    new_hp, _ = CombatService.apply_hp_change(character, healing)
-    assert new_hp == expected, (
-        "НАРУШЕНИЕ ТЗ: лечение ограничено максимумом HP "
-        f"(получено {new_hp}, ожидалось {expected})"
-    )
+@pytest.mark.parametrize("initial_hp,healing,expected", [
+    (20, 1, 20), (20, 30, 20), (15, 3, 18), (15, 50, 20),
+])
+def test_cu02_healing_capped_at_maximum(initial_hp, healing, expected):
+    """CU-02: лечение увеличивает HP, но не выше max_hp=20."""
+    character = member("Игрок", hp=initial_hp, max_hp=20)
+    new_hp, defeated = CombatService.apply_hp_change(character, healing)
+    assert new_hp == expected
+    assert character.current_hp == expected
+    assert defeated is False
 
 
 def test_cu03_zero_hp_marks_character_defeated():
