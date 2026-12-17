@@ -28,6 +28,9 @@ async def _get_encounter_or_404(
         select(Encounter)
         .options(selectinload(Encounter.combatants))
         .where(Encounter.id == encounter_id)
+        # Обновляем уже загруженный объект и его участников:
+        # иначе после POST SQLAlchemy может вернуть устаревший список.
+        .execution_options(populate_existing=True)
     )
     encounter = result.scalar_one_or_none()
     if not encounter:
